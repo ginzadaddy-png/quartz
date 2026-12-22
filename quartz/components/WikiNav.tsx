@@ -110,16 +110,11 @@ WikiNav.css = `
 .wiki-nav-heading {
   font-size: 0.86rem;
   font-weight: 700;
-  color: var(--darkgray);
+  color: var(--gray);
   text-transform: none;
   letter-spacing: 0.02em;
   margin: 0 0 0.5rem 0;
-  padding-bottom: 0.3rem;
-  border-bottom: 1px solid #c8ccd0;
-}
-
-[saved-theme="dark"] .wiki-nav-heading {
-  border-bottom-color: rgba(255, 255, 255, 0.18);
+  padding: 0 8px;
 }
 
 .wiki-nav ul {
@@ -139,21 +134,17 @@ WikiNav.css = `
   justify-content: space-between;
   gap: 8px;
   padding: 6px 8px;
-  border-radius: 4px;
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: #1f4ba8;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--darkgray);
   text-decoration: none !important;
   background: transparent !important;
   transition: background 0.12s;
 }
 
-[saved-theme="dark"] .wiki-nav li > a {
-  color: #88b3e8;
-}
-
 .wiki-nav li > a:hover {
-  background: var(--lightgray) !important;
+  background: var(--fill) !important;
   text-decoration: none !important;
 }
 
@@ -175,14 +166,10 @@ WikiNav.css = `
 }
 
 .wiki-nav-count {
-  font-size: 0.77rem;
-  font-weight: 500;
+  font-size: 0.8125rem;
+  font-weight: 400;
   color: var(--gray);
   font-variant-numeric: tabular-nums;
-}
-
-[saved-theme="dark"] .wiki-nav li > a:hover {
-  background: rgba(255, 255, 255, 0.06) !important;
 }
 `
 

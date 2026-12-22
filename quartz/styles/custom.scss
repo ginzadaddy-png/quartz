@@ -1,19 +1,145 @@
 @use "./base.scss";
 
-:root {
-  // 본문·헤더 모두 Noto Sans KR로 통일 (Quartz가 Google Fonts에서 자동 로드)
-  --bodyFont: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  --headerFont: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  --titleFont: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+// 화면 토큰. 기본 색은 quartz.config.ts, 여기서는 Quartz에 없는 역할만 추가한다.
+// html:root — 뒤에 붙는 테마 :root가 글꼴 변수를 다시 덮어쓰지 않도록 우선순위를 높임
+html:root {
+  --bodyFont: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', 'Malgun Gothic', sans-serif;
+  --headerFont: var(--bodyFont);
+  --titleFont: var(--bodyFont);
+  // 한글은 고정폭 글꼴에 글리프가 없어 Pretendard로 받는다
+  --codeFont: ui-monospace, Consolas, Menlo, 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', 'Malgun Gothic', sans-serif;
+  --fill: rgba(120, 120, 128, 0.14);
+  --fill-strong: rgba(120, 120, 128, 0.24);
+  --separator: rgba(60, 60, 67, 0.18);
+  --card: #f2f2f7;
+  --search-mark: #ffe89a;
+  --pill: #ececf1;
+  --pill-hover: #dedee5;
+}
+
+html:root[saved-theme="dark"] {
+  --fill: rgba(120, 120, 128, 0.26);
+  --fill-strong: rgba(120, 120, 128, 0.4);
+  --separator: rgba(235, 235, 245, 0.16);
+  --card: #29292d;
+  --search-mark: #5c4a10;
+  --pill: #303035;
+  --pill-hover: #45454c;
+}
+
+body {
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--secondary);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 // put your custom CSS here!
-// Wikipedia-style 구분선
-article h2 {
-    border-bottom: 1px solid #a2a9b1;
-    padding-bottom: 4px;
-    margin-bottom: 12px;
+// 본문 글자 위계 (검색 미리보기도 같은 모양)
+article,
+.preview-inner {
+  p,
+  li {
+    font-size: 1.0625rem;
+    line-height: 1.7;
   }
+  strong {
+    font-weight: 650;
+  }
+  // 한글 기울임은 억지로 눕힌 모양이라 굵기로 강조한다
+  em {
+    font-style: normal;
+    font-weight: 550;
+  }
+  h1 {
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    font-size: 1.375rem;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+    margin-top: 2.6rem;
+    margin-bottom: 0.75rem;
+  }
+  h3 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-top: 1.9rem;
+    margin-bottom: 0.5rem;
+  }
+}
+
+.article-title {
+  font-size: 2.125rem;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+.content-meta {
+  font-size: 0.875rem;
+  color: var(--gray);
+}
+
+// 경로 표시는 본문 제목보다 조용하게
+.breadcrumb-element a {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--gray);
+}
+
+// 검색어 강조 — 글자가 읽히도록 옅은 바탕
+html .search > .search-container > .search-space > .search-layout .highlight {
+  background: var(--search-mark);
+  color: inherit;
+}
+
+// 표 — 둥근 테두리 하나와 얇은 가로선
+.table-container {
+  margin: 0 0 1.25rem;
+  border: 1px solid var(--separator);
+  border-radius: 12px;
+
+  & > table {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9375rem;
+
+    & > * {
+      line-height: 1.55;
+    }
+  }
+
+  th,
+  td {
+    padding: 0.6rem 0.875rem;
+    vertical-align: top;
+  }
+  th {
+    border-bottom: 0;
+    background: var(--fill);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  tr {
+    border-bottom-color: var(--separator);
+  }
+}
+
+code {
+  background: var(--fill);
+}
+pre {
+  padding: 0.35rem 0.75rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--fill);
+}
   
   // 본문 너비 — 우측 사이드바 제거에 맞춰 확장
   .center {
@@ -33,7 +159,7 @@ article h2 {
   
   // 페이지 제목 하단 선
   .page-header {
-    border-bottom: 1px solid #a2a9b1;
+    border-bottom: 1px solid var(--separator);
     padding-bottom: 8px;
     margin-bottom: 16px;
   }
@@ -45,27 +171,32 @@ body[data-slug="index"] .page-header {
   margin-bottom: 0;
 }
   
-  // 링크 스타일 (위키피디아 파란 링크)
-  article a {
+  // 링크 스타일
+  article a,
+  article a.internal,
+  .preview-inner a,
+  .preview-inner a.internal {
     text-decoration: none;
     background-color: transparent !important;
+    font-weight: inherit;
+    padding: 0;
     &:hover { text-decoration: underline; }
   }
   
   // 인용 블록 스타일
   blockquote {
-    border-left: 3px solid #a2a9b1;
-    background: #e8eaed;
-    padding: 8px 16px;
-    color: #202122;
-  }
+    border-left: 0;
+    border-radius: 12px;
+    background: var(--card);
+    padding: 0.9rem 1.1rem;
 
-// 다크모드 블록쿼트 — 텍스트 시인성 개선
-[saved-theme="dark"] blockquote {
-  background: rgba(255, 255, 255, 0.06);
-  border-left-color: #5b9bd5;
-  color: #e8e8e8;
-}
+    & > :first-child {
+      margin-top: 0;
+    }
+    & > :last-child {
+      margin-bottom: 0;
+    }
+  }
 
 // Explorer 파일 항목 — 일반 굵기
 .explorer-content ul li > a {
@@ -175,8 +306,8 @@ body[data-slug="index"] .page-header {
 
 .stat-card {
   flex: 1 1 120px;
-  background: #eef2f8;
-  border-radius: 8px;
+  background: var(--card);
+  border-radius: 12px;
   padding: 16px 12px;
 
   a {
@@ -191,21 +322,15 @@ body[data-slug="index"] .page-header {
   .stat-num {
     font-size: 1rem;
     font-weight: 700;
-    color: #3b6fd4;
+    color: var(--dark);
     line-height: 1;
   }
 
   .stat-label {
-    font-size: 1rem;
-    font-weight: 700;
-    color: #222;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--gray);
   }
-}
-
-[saved-theme="dark"] .stat-card {
-  background: rgba(255, 255, 255, 0.07);
-
-  .stat-label { color: #bbb; }
 }
 
 /* TOC — Explorer와 동일한 비중 */
@@ -221,15 +346,14 @@ button.toc-header h3 {
   font-size: 1rem;
 }
 
-/* h3 — 볼드 + 사이즈 강조 (링크 색과 혼동 없도록 헤더는 --dark 검정 계열 사용) */
-article h3 {
-  font-size: 1.2rem;
-  font-weight: 700;
+.page-title a {
+  color: var(--dark);
 }
 
-/* 다크모드: 사이드바 페이지 타이틀 가시성 확보 */
-[saved-theme="dark"] .page-title a {
-  color: #e0e0e0;
+.search > .search-button {
+  border-color: transparent;
+  border-radius: 10px;
+  background: var(--fill);
 }
 
 /* Pill 버튼 그리드 — index.md 카탈로그
@@ -272,17 +396,17 @@ article h3 {
   max-width: 280px;
   box-sizing: border-box;
   padding: 9px 14px;
-  border: 1px solid #b8c8e8;
+  border: 1px solid transparent;
   border-radius: 999px;
-  background: #f0f4fc !important;
-  color: #1f4ba8;
+  background: var(--pill) !important;
+  color: var(--darkgray);
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   text-decoration: none !important;
-  font-size: 0.86rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
   line-height: 1.3;
   position: absolute; // li 안을 채움. hover max-width 확장 시 li 밖으로 떠올라 옆 li 침범
   top: 0;
@@ -295,9 +419,9 @@ article h3 {
   // li width는 JS가 고정해놓아 옆 li가 밀려나지 않음. a가 li 밖으로 떠올라 침범
   max-width: 520px;
   z-index: 10;
-  background: #e0eafa !important;
-  border-color: #98aede;
-  box-shadow: 0 2px 10px rgba(31, 75, 168, 0.12);
+  // 옆 pill 위로 떠오르므로 반드시 불투명한 색
+  background: var(--pill-hover) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
   text-decoration: none !important;
 }
 
@@ -309,20 +433,6 @@ article h3 {
 // hover 시 detail이 inline으로 노출 → a 자연 너비가 늘어나 max-width 520까지 확장
 .pill-grid > ul > li > a.has-detail:hover .pill-detail {
   display: inline;
-}
-
-[saved-theme="dark"] .pill-grid > ul > li > a {
-  background: rgba(120, 160, 220, 0.12) !important;
-  border-color: rgba(120, 160, 220, 0.3);
-  color: #88b3e8;
-}
-
-[saved-theme="dark"] .pill-grid > ul > li > a:hover {
-  // 솔리드 불투명 배경 — hover 시 옆 pill 위로 떠오를 때 옆 pill 텍스트가 비치지 않도록
-  // 페이지 배경(#161618) 위에 잘 보이는 다크 블루 톤
-  background: #2a3a5c !important;
-  border-color: rgba(120, 160, 220, 0.6);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
 }
 
 /* 모바일: hover/펼침 무력화, 짧은 라벨만 표시
@@ -421,8 +531,8 @@ article h3 {
   }
 
   .wiki-nav-heading {
-    font-size: 0.7rem;
-    font-weight: 700;
+    font-size: 0.8125rem;
+    font-weight: 600;
     margin: 0 0 0.3rem 0;
     padding-bottom: 0;
     border-bottom: none;
@@ -441,21 +551,18 @@ article h3 {
   .wiki-nav li > a {
     padding: 5px 12px !important;
     border-radius: 999px;
-    background: var(--lightgray) !important;
-    font-size: 0.82rem;
+    background: var(--fill) !important;
+    font-size: 0.875rem;
     font-weight: 500;
     border: 1px solid transparent;
   }
 
   .wiki-nav li > a:hover {
-    background: var(--gray) !important;
-    color: var(--light) !important;
+    background: var(--fill-strong) !important;
   }
 
   .wiki-nav-count {
-    font-size: 0.72rem;
     margin-left: 4px;
-    opacity: 0.7;
   }
 }
 
@@ -505,19 +612,14 @@ article h3 {
   margin-top: 0.6rem;
 
   & > h3 {
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: var(--darkgray);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--gray);
     margin: 0 0 0.4rem 0;
-    padding-bottom: 0.25rem;
-    border-bottom: 1px solid #c8ccd0;
+    padding: 0 8px;
   }
 
   & > .graph-outer {
     height: 220px;
   }
-}
-
-[saved-theme="dark"] .left .graph > h3 {
-  border-bottom-color: rgba(255, 255, 255, 0.18);
 }
