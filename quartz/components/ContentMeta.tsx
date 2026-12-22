@@ -19,6 +19,8 @@ const defaultOptions: ContentMetaOptions = {
   showComma: true,
 }
 
+const CONFIDENCE: Record<string, string> = { high: "높음", medium: "보통", low: "낮음" }
+
 export default ((opts?: Partial<ContentMetaOptions>) => {
   // Merge options with defaults
   const options: ContentMetaOptions = { ...defaultOptions, ...opts }
@@ -32,9 +34,17 @@ export default ((opts?: Partial<ContentMetaOptions>) => {
       if (fileData.dates) {
         segments.push(
           <span>
-            Last updated&nbsp;<Date date={getDate(cfg, fileData)!} locale={cfg.locale} />
+            <Date date={getDate(cfg, fileData)!} locale={cfg.locale} /> 갱신
           </span>,
         )
+      }
+
+      const confidence = CONFIDENCE[String(fileData.frontmatter?.confidence)]
+      if (confidence) segments.push(<span>신뢰도 {confidence}</span>)
+
+      const sources = fileData.frontmatter?.sources
+      if (Array.isArray(sources) && sources.length > 0) {
+        segments.push(<span>소스 {sources.length}개</span>)
       }
 
       // Display reading time if enabled

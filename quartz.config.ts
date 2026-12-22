@@ -15,7 +15,7 @@ const config: QuartzConfig = {
     analytics: {
       provider: "plausible",
     },
-    locale: "en-US",
+    locale: "ko-KR",
     baseUrl: "ginzadaddy-png.github.io/quartz",
     ignorePatterns: ["private", "templates", ".obsidian", "**/*.html"],
     defaultDateType: "modified",
@@ -72,6 +72,7 @@ const config: QuartzConfig = {
       Plugin.CrawlLinks({ markdownLinkResolution: "shortest" }),
       Plugin.Description(),
       Plugin.Latex({ renderEngine: "katex" }),
+      Plugin.WikiBlocks(),
     ],
     filters: [Plugin.RemoveDrafts()],
     emitters: [

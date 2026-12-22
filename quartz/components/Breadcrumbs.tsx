@@ -42,6 +42,16 @@ function formatCrumb(displayName: string, baseSlug: FullSlug, currentSlug: Simpl
   }
 }
 
+// 폴더 이름 대신 분류 이름을 보여 주고, 자동 폴더 페이지가 아닌 전체 목록으로 보낸다
+const FOLDERS: Record<string, string> = {
+  sources: "소스",
+  entities: "엔티티",
+  concepts: "개념",
+  comparisons: "비교 분석",
+  reports: "보고서",
+  decisions: "결정·가설",
+}
+
 export default ((opts?: Partial<BreadcrumbOptions>) => {
   const options: BreadcrumbOptions = { ...defaultOptions, ...opts }
   const Breadcrumbs: QuartzComponent = ({
@@ -62,6 +72,11 @@ export default ((opts?: Partial<BreadcrumbOptions>) => {
       const crumb = formatCrumb(node.displayName, fileData.slug!, simplifySlug(node.slug))
       if (idx === 0) {
         crumb.displayName = options.rootName
+      }
+      const folder = FOLDERS[node.slugSegment]
+      if (idx === 1 && folder && pathNodes.length > 2) {
+        crumb.displayName = folder
+        crumb.path = resolveRelative(fileData.slug!, `${node.slugSegment}/all` as FullSlug)
       }
 
       // For last node (current page), set empty path

@@ -12,6 +12,10 @@ html:root {
   --fill-strong: rgba(120, 120, 128, 0.24);
   --separator: rgba(60, 60, 67, 0.18);
   --card: #f2f2f7;
+  --cell: #ffffff;
+  --side: #f2f2f7;
+  --tip: #e4eefa;
+  --warn: #fdf0e1;
   --search-mark: #ffe89a;
   --pill: #ececf1;
   --pill-hover: #dedee5;
@@ -22,6 +26,10 @@ html:root[saved-theme="dark"] {
   --fill-strong: rgba(120, 120, 128, 0.4);
   --separator: rgba(235, 235, 245, 0.16);
   --card: #29292d;
+  --cell: #37373c;
+  --side: #26262a;
+  --tip: #1b2f47;
+  --warn: #3b2a18;
   --search-mark: #5c4a10;
   --pill: #303035;
   --pill-hover: #45454c;
@@ -92,6 +100,113 @@ article,
   color: var(--gray);
 }
 
+blockquote.tip {
+  background: var(--tip);
+}
+blockquote.warn {
+  background: var(--warn);
+}
+
+// 「지금 결론」 — 명제 하나를 카드 하나로. 마크업은 transformers/wikiBlocks.ts가 만든다
+.verdict {
+  margin: 1.75rem 0 2.25rem;
+  padding: 1.1rem 0.6rem 0.6rem;
+  border-radius: 18px;
+  background: var(--card);
+
+  & > h2 {
+    margin: 0;
+    padding: 0 0.7rem;
+  }
+
+  & > .verdict-note {
+    margin: 0.25rem 0 0.9rem;
+    padding: 0 0.7rem;
+    background: none;
+
+    & > p {
+      margin: 0;
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      color: var(--gray);
+    }
+  }
+
+  & > ol {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+
+    & > li {
+      margin: 0 0 0.5rem;
+      padding: 1rem;
+      border-radius: 12px;
+      background: var(--cell);
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      & > ul {
+        list-style: none;
+        margin: 0.5rem 0 0;
+        padding: 0;
+
+        & > li {
+          margin-top: 0.35rem;
+          font-size: 0.875rem;
+          line-height: 1.6;
+          color: var(--gray);
+        }
+      }
+    }
+  }
+}
+
+.verdict-key {
+  margin-right: 0.6em;
+  font-weight: 600;
+  color: var(--darkgray);
+}
+
+.verdict-badge {
+  width: fit-content;
+  margin-bottom: 0.35rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 7px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.6;
+
+  &.rule {
+    color: #17602f;
+    background: #e2f3e7;
+  }
+  &.observed {
+    color: #0059bd;
+    background: #e4eefa;
+  }
+  &.view {
+    color: #753a9c;
+    background: #f2e9f8;
+  }
+}
+
+[saved-theme="dark"] .verdict-badge {
+  &.rule {
+    color: #7fd99a;
+    background: #1d3626;
+  }
+  &.observed {
+    color: #7dbcff;
+    background: #1b2f47;
+  }
+  &.view {
+    color: #d3a6ee;
+    background: #35253f;
+  }
+}
+
 // 검색어 강조 — 글자가 읽히도록 옅은 바탕
 html .search > .search-container > .search-space > .search-layout .highlight {
   background: var(--search-mark);
@@ -141,22 +256,62 @@ pre {
   background: var(--fill);
 }
   
-  // 본문 너비 — 우측 사이드바 제거에 맞춰 확장
-  .center {
-    max-width: 1100px;
-  }
+  // 태블릿·데스크탑: 왼쪽 끝에 붙은 사이드바 + 가운데 정렬한 본문
+  @media all and (min-width: 801px) {
+    .page {
+      max-width: none;
+    }
 
-  // 데스크탑(≥1200px)에서 우측 320px 컬럼을 제거하고 본문 영역으로 흡수
-  @media all and (min-width: 1200px) {
     .page > #quartz-body {
-      grid-template-columns: 320px auto !important;
+      grid-template-columns: 248px minmax(0, 1fr) !important;
       grid-template-areas:
         "grid-sidebar-left grid-header"
         "grid-sidebar-left grid-center"
         "grid-sidebar-left grid-footer" !important;
+      padding: 0;
+
+      & .sidebar.left {
+        gap: 0.75rem;
+        padding: 1.25rem 0.75rem;
+        background: var(--side);
+        border-right: 1px solid var(--separator);
+      }
+
+      // 내용이 없는 오른쪽 사이드바가 화면 높이만큼 빈 줄을 만들던 문제
+      & .sidebar.right {
+        height: 0;
+        padding: 0;
+      }
+
+      & .center,
+      & footer {
+        box-sizing: border-box;
+        padding: 0 2.5rem;
+
+        // 읽기 좋은 줄 길이. 홈과 전체 목록은 표·묶음이 있어 더 넓게 쓴다
+        & > * {
+          max-width: var(--measure, 760px);
+          margin-left: auto;
+          margin-right: auto;
+        }
+      }
+
+      & .page-header {
+        margin-top: 2.5rem;
+      }
+    }
+
+    body[data-slug="index"],
+    body[data-slug$="/all"] {
+      --measure: 1040px;
+    }
+
+    .sidebar.left .page-title {
+      padding: 0 8px;
+      font-size: 1.125rem;
     }
   }
-  
+
   // 페이지 제목 하단 선
   .page-header {
     border-bottom: 1px solid var(--separator);

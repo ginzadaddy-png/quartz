@@ -22,7 +22,7 @@ export default {
       quote: "인용",
     },
     backlinks: {
-      title: "백링크",
+      title: "이 페이지를 언급한 페이지",
       noBacklinksFound: "백링크가 없습니다.",
     },
     themeToggle: {
@@ -39,7 +39,7 @@ export default {
       createdWith: "Created with",
     },
     graph: {
-      title: "그래프 뷰",
+      title: "연결 그래프",
     },
     recentNotes: {
       title: "최근 게시글",
@@ -47,7 +47,7 @@ export default {
     },
     transcludes: {
       transcludeOf: ({ targetSlug }) => `${targetSlug}의 포함`,
-      linkToOriginal: "원본 링크",
+      linkToOriginal: "위키 소개 보기",
     },
     search: {
       title: "검색",
