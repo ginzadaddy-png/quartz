@@ -3,17 +3,24 @@
 // 화면 토큰. 기본 색은 quartz.config.ts, 여기서는 Quartz에 없는 역할만 추가한다.
 // html:root — 뒤에 붙는 테마 :root가 글꼴 변수를 다시 덮어쓰지 않도록 우선순위를 높임
 html:root {
-  --bodyFont: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', 'Malgun Gothic', sans-serif;
+  --bodyFont:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Segoe UI", "Malgun Gothic", sans-serif;
   --headerFont: var(--bodyFont);
   --titleFont: var(--bodyFont);
   // 한글은 고정폭 글꼴에 글리프가 없어 Pretendard로 받는다
-  --codeFont: ui-monospace, Consolas, Menlo, 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', 'Malgun Gothic', sans-serif;
+  --codeFont:
+    ui-monospace, Consolas, Menlo, "Pretendard Variable", Pretendard, -apple-system,
+    BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", sans-serif;
   --fill: rgba(120, 120, 128, 0.14);
   --fill-strong: rgba(120, 120, 128, 0.24);
   --separator: rgba(60, 60, 67, 0.18);
   --card: #f2f2f7;
   --cell: #ffffff;
   --side: #f2f2f7;
+  --list: #fafafc;
+  --popup: #ffffff;
+  --selected: #0060cc;
   --tip: #e4eefa;
   --warn: #fdf0e1;
   --search-mark: #ffe89a;
@@ -28,6 +35,9 @@ html:root[saved-theme="dark"] {
   --card: #29292d;
   --cell: #37373c;
   --side: #26262a;
+  --list: #212124;
+  --popup: #2c2c30;
+  --selected: #0a62c4;
   --tip: #1b2f47;
   --warn: #3b2a18;
   --search-mark: #5c4a10;
@@ -105,6 +115,29 @@ blockquote.tip {
 }
 blockquote.warn {
   background: var(--warn);
+}
+
+// 홈 「질문으로 찾기」 — 질문마다 한 줄
+#질문으로-찾기 + ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 14px;
+  background: var(--card);
+
+  & > li {
+    margin: 0;
+    padding: 0.7rem 1.1rem;
+    color: var(--gray);
+
+    & > strong {
+      color: var(--dark);
+    }
+
+    & + li {
+      border-top: 1px solid var(--separator);
+    }
+  }
 }
 
 // 「지금 결론」 — 명제 하나를 카드 하나로. 마크업은 transformers/wikiBlocks.ts가 만든다
@@ -255,69 +288,91 @@ pre {
   border-radius: 12px;
   background: var(--fill);
 }
-  
-  // 태블릿·데스크탑: 왼쪽 끝에 붙은 사이드바 + 가운데 정렬한 본문
-  @media all and (min-width: 801px) {
-    .page {
-      max-width: none;
+
+// 태블릿·데스크탑: 왼쪽 끝에 붙은 사이드바 + 가운데 정렬한 본문
+@media all and (min-width: 801px) {
+  .page {
+    max-width: none;
+  }
+
+  .page > #quartz-body {
+    grid-template-columns: 248px minmax(0, 1fr) !important;
+    grid-template-areas:
+      "grid-sidebar-left grid-header"
+      "grid-sidebar-left grid-center"
+      "grid-sidebar-left grid-footer" !important;
+    padding: 0;
+
+    & .sidebar.left {
+      gap: 0.75rem;
+      padding: 1.25rem 0.75rem;
+      background: var(--side);
+      border-right: 1px solid var(--separator);
     }
 
-    .page > #quartz-body {
-      grid-template-columns: 248px minmax(0, 1fr) !important;
-      grid-template-areas:
-        "grid-sidebar-left grid-header"
-        "grid-sidebar-left grid-center"
-        "grid-sidebar-left grid-footer" !important;
+    // 내용이 없는 오른쪽 사이드바가 화면 높이만큼 빈 줄을 만들던 문제
+    & .sidebar.right {
+      height: 0;
       padding: 0;
+    }
 
-      & .sidebar.left {
-        gap: 0.75rem;
-        padding: 1.25rem 0.75rem;
-        background: var(--side);
-        border-right: 1px solid var(--separator);
-      }
+    & .center,
+    & footer {
+      box-sizing: border-box;
+      padding: 0 2.5rem;
 
-      // 내용이 없는 오른쪽 사이드바가 화면 높이만큼 빈 줄을 만들던 문제
-      & .sidebar.right {
-        height: 0;
-        padding: 0;
-      }
-
-      & .center,
-      & footer {
-        box-sizing: border-box;
-        padding: 0 2.5rem;
-
-        // 읽기 좋은 줄 길이. 홈과 전체 목록은 표·묶음이 있어 더 넓게 쓴다
-        & > * {
-          max-width: var(--measure, 760px);
-          margin-left: auto;
-          margin-right: auto;
-        }
-      }
-
-      & .page-header {
-        margin-top: 2.5rem;
+      // 읽기 좋은 줄 길이. 홈과 전체 목록은 표·묶음이 있어 더 넓게 쓴다
+      & > * {
+        max-width: var(--measure, 760px);
+        margin-left: auto;
+        margin-right: auto;
       }
     }
 
-    body[data-slug="index"],
-    body[data-slug$="/all"] {
-      --measure: 1040px;
-    }
-
-    .sidebar.left .page-title {
-      padding: 0 8px;
-      font-size: 1.125rem;
+    & .page-header {
+      margin-top: 2.5rem;
     }
   }
 
-  // 페이지 제목 하단 선
-  .page-header {
-    border-bottom: 1px solid var(--separator);
-    padding-bottom: 8px;
-    margin-bottom: 16px;
+  // 넓게 읽기에서는 오른쪽 가장자리에 목록이 떠오르지 않게
+  :root[reader-mode="on"] .sidebar.right {
+    pointer-events: none;
   }
+
+  body[data-slug="index"],
+  body[data-slug$="/all"] {
+    --measure: 1040px;
+  }
+
+  .sidebar.left .page-title {
+    padding: 0 8px;
+    font-size: 1.125rem;
+  }
+}
+
+// 데스크탑의 문서 페이지: 사이드바 + 문서 목록 + 본문
+@media all and (min-width: 1200px) {
+  .page > #quartz-body:has(.doc-list) {
+    grid-template-columns: 248px 320px minmax(0, 1fr) !important;
+    grid-template-areas:
+      "grid-sidebar-left grid-sidebar-right grid-header"
+      "grid-sidebar-left grid-sidebar-right grid-center"
+      "grid-sidebar-left grid-sidebar-right grid-footer" !important;
+
+    & .sidebar.right {
+      height: 100vh;
+      background: var(--list);
+      border-right: 1px solid var(--separator);
+    }
+  }
+}
+
+// 페이지 제목 하단 선
+.page-header {
+  border-bottom: 1px solid var(--separator);
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+}
 
 // index 페이지에서는 page-header 구분선 숨김
 body[data-slug="index"] .page-header {
@@ -325,33 +380,35 @@ body[data-slug="index"] .page-header {
   padding-bottom: 0;
   margin-bottom: 0;
 }
-  
-  // 링크 스타일
-  article a,
-  article a.internal,
-  .preview-inner a,
-  .preview-inner a.internal {
-    text-decoration: none;
-    background-color: transparent !important;
-    font-weight: inherit;
-    padding: 0;
-    &:hover { text-decoration: underline; }
-  }
-  
-  // 인용 블록 스타일
-  blockquote {
-    border-left: 0;
-    border-radius: 12px;
-    background: var(--card);
-    padding: 0.9rem 1.1rem;
 
-    & > :first-child {
-      margin-top: 0;
-    }
-    & > :last-child {
-      margin-bottom: 0;
-    }
+// 링크 스타일
+article a,
+article a.internal,
+.preview-inner a,
+.preview-inner a.internal {
+  text-decoration: none;
+  background-color: transparent !important;
+  font-weight: inherit;
+  padding: 0;
+  &:hover {
+    text-decoration: underline;
   }
+}
+
+// 인용 블록 스타일
+blockquote {
+  border-left: 0;
+  border-radius: 12px;
+  background: var(--card);
+  padding: 0.9rem 1.1rem;
+
+  & > :first-child {
+    margin-top: 0;
+  }
+  & > :last-child {
+    margin-bottom: 0;
+  }
+}
 
 // Explorer 파일 항목 — 일반 굵기
 .explorer-content ul li > a {
@@ -395,8 +452,12 @@ body[data-slug="index"] .page-header {
     opacity: 0;
     transition: opacity 0.2s ease;
 
-    &.left  { left: 0; }
-    &.right { right: 0; }
+    &.left {
+      left: 0;
+    }
+    &.right {
+      right: 0;
+    }
 
     // hover 재등장 (reader-no-hover 없을 때만)
     &:not(.reader-no-hover):hover {
@@ -566,7 +627,11 @@ button.toc-header h3 {
   position: absolute; // li 안을 채움. hover max-width 확장 시 li 밖으로 떠올라 옆 li 침범
   top: 0;
   left: 0;
-  transition: max-width 0.2s ease, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+  transition:
+    max-width 0.2s ease,
+    background 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .pill-grid > ul > li > a:hover {
@@ -596,15 +661,15 @@ button.toc-header h3 {
  * a를 normal flow로 되돌리고 .pill-detail은 항상 숨김. */
 @media (max-width: 600px) {
   .pill-grid > ul > li {
-    width: auto !important;  // JS inline style override
+    width: auto !important; // JS inline style override
   }
   .pill-grid > ul > li > a {
-    position: static !important;  // li 안 normal flow
+    position: static !important; // li 안 normal flow
     max-width: 100%;
     width: auto;
   }
   .pill-grid > ul > li > a:hover {
-    max-width: 100%;  // 모바일은 hover 확장 없음
+    max-width: 100%; // 모바일은 hover 확장 없음
   }
   // .pill-detail 항상 숨김 (라벨만 표시)
   .pill-grid > ul > li > a .pill-detail,
@@ -735,7 +800,7 @@ button.toc-header h3 {
 .popover {
   pointer-events: none;
   // 외곽 padding 축소 — link와 미리보기 콘텐츠 사이 시각 거리 줄임
-  // (popover.inline.ts의 mouseleave 400ms delay로 hover bridge 충분히 보장됨)
+  // (popover.inline.ts의 mouseleave 120ms delay로 hover bridge 충분히 보장됨)
   padding: 0.4rem;
   // 이전 popover 잔상 시간을 줄여 새 popover와 겹쳐 보이는 구간 최소화
   transition:
@@ -761,20 +826,97 @@ button.toc-header h3 {
   animation-delay: 0.2s;
 }
 
-/* 좌측 사이드바 Graph — 폭 안정화 */
-/* 좌측 사이드바 Graph — 폭 안정화 */
-.left .graph {
+/* 미리보기 카드 — 제목·요약·지금 결론만 */
+.popover > .popover-inner:has(> .preview-card) {
+  box-sizing: border-box;
+  width: 21rem;
+  max-height: none;
+  padding: 0.95rem 1.1rem;
+  border: 1px solid var(--separator);
+  border-radius: 16px;
+  background: var(--popup);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.18);
+  word-break: keep-all;
+  // 읽기만 하는 카드라 마우스를 막지 않는다
+  pointer-events: none;
+}
+
+.preview-card {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--darkgray);
+}
+.preview-kind,
+.preview-meta {
+  font-size: 0.8125rem;
+  color: var(--gray);
+}
+.preview-title {
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.preview-heading {
+  margin-top: 0.15rem;
+  font-weight: 600;
+  color: var(--secondary);
+}
+.preview-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  margin-top: 0.4rem;
+}
+.preview-verdict {
   margin-top: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  background: var(--card);
+  font-weight: 600;
 
-  & > h3 {
-    font-size: 0.8125rem;
+  &::before {
+    content: "지금 결론  ";
     font-weight: 600;
-    color: var(--gray);
-    margin: 0 0 0.4rem 0;
-    padding: 0 8px;
+    color: var(--secondary);
   }
+}
+.preview-meta {
+  margin-top: 0.6rem;
+}
 
-  & > .graph-outer {
-    height: 220px;
+/* 사이드바의 연결 그래프 메뉴 — 누르면 전체 화면으로 열린다 */
+.graph-menu > .global-graph-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--darkgray);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--fill);
   }
+  & > svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--secondary);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+}
+
+/* 연결 그래프 전체 화면 창 */
+.graph > .global-graph-outer > .global-graph-container {
+  border-color: var(--separator);
+  border-radius: 16px;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.18);
 }

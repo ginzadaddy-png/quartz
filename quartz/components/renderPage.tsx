@@ -11,6 +11,7 @@ import { GlobalConfiguration } from "../cfg"
 import { i18n } from "../i18n"
 import { styleText } from "util"
 import { showLinkTitles } from "../util/linkTitles"
+import { shapeWikiPage } from "../util/wikiPages"
 
 interface RenderComponents {
   head: QuartzComponent
@@ -225,7 +226,8 @@ export function renderPage(
   const root = clone(componentData.tree) as Root
   const visited = new Set<FullSlug>([slug])
   renderTranscludes(root, cfg, slug, componentData, visited)
-  showLinkTitles(root, slug, componentData.allFiles)
+  shapeWikiPage(root, slug, componentData.allFiles)
+  showLinkTitles(root, componentData.allFiles)
 
   // set componentData.tree to the edited html that has transclusions rendered
   componentData.tree = root

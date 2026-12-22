@@ -24,9 +24,12 @@ export interface D3Config {
 interface GraphOptions {
   localGraph: Partial<D3Config> | undefined
   globalGraph: Partial<D3Config> | undefined
+  /** false면 작은 그래프 대신 전체 그래프를 여는 메뉴만 보여 준다 */
+  showLocal: boolean
 }
 
 const defaultOptions: GraphOptions = {
+  showLocal: true,
   localGraph: {
     drag: true,
     zoom: true,
@@ -63,6 +66,21 @@ export default ((opts?: Partial<GraphOptions>) => {
   const Graph: QuartzComponent = ({ displayClass, cfg }: QuartzComponentProps) => {
     const localGraph = { ...defaultOptions.localGraph, ...opts?.localGraph }
     const globalGraph = { ...defaultOptions.globalGraph, ...opts?.globalGraph }
+    if (opts?.showLocal === false) {
+      return (
+        <div class={classNames(displayClass, "graph", "graph-menu")}>
+          <button class="global-graph-icon" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM5 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19 4.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM18.5 16.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6.4 7l3.8 3.3M17.3 7.6l-3.2 2.8M7.3 17.5l3-3.7M16.9 17.3l-3-3.2" />
+            </svg>
+            {i18n(cfg.locale).components.graph.title}
+          </button>
+          <div class="global-graph-outer">
+            <div class="global-graph-container" data-cfg={JSON.stringify(globalGraph)}></div>
+          </div>
+        </div>
+      )
+    }
     return (
       <div class={classNames(displayClass, "graph")}>
         <h3>{i18n(cfg.locale).components.graph.title}</h3>

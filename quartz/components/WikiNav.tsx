@@ -1,14 +1,6 @@
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
 import { classNames } from "../util/lang"
-
-const SECTIONS: [string, string][] = [
-  ["concepts", "개념"],
-  ["comparisons", "비교 분석"],
-  ["reports", "보고서"],
-  ["sources", "소스"],
-  ["entities", "엔티티"],
-  ["decisions", "결정·가설"],
-]
+import { SECTIONS } from "../util/catalog"
 
 const ICONS: Record<string, string> = {
   home: "M3 11 12 3.5 21 11M5.5 9.5V20h13V9.5M10 20v-6h4v6",

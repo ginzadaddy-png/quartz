@@ -1,0 +1,194 @@
+@use "../../styles/variables.scss" as *;
+
+.doc-title {
+  display: block;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--darkgray);
+}
+
+.doc-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 0.15rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--gray);
+}
+
+.doc-filter,
+.doc-list-filter {
+  box-sizing: border-box;
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  background: var(--fill);
+  font-family: inherit;
+  color: var(--darkgray);
+
+  &::placeholder {
+    color: var(--gray);
+    opacity: 1;
+  }
+}
+
+/* 목록 단 */
+.doc-list {
+  display: none;
+}
+
+@media all and ($desktop) {
+  .doc-list {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .doc-list-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.5rem;
+    padding: 1.25rem 1rem 0.5rem;
+
+    & > strong {
+      font-size: 1.125rem;
+    }
+    & > span {
+      font-size: 0.8125rem;
+      color: var(--gray);
+    }
+  }
+
+  .doc-list-filter {
+    height: 2.125rem;
+    margin-top: 0.6rem;
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .doc-list-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 0.5rem 1.5rem;
+
+    & > h2 {
+      margin: 1rem 0.75rem 0.25rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--gray);
+    }
+    & > ul {
+      list-style: none;
+      margin: 0.25rem 0 0;
+      padding: 0;
+    }
+    & > p {
+      margin: 2rem 0.75rem;
+      font-size: 0.875rem;
+      color: var(--gray);
+    }
+
+    & a {
+      display: block;
+      padding: 0.55rem 0.75rem;
+      border-radius: 10px;
+
+      & > .doc-title {
+        font-size: 0.9375rem;
+      }
+      &:hover {
+        background: var(--fill);
+      }
+      &[aria-current="page"] {
+        background: var(--selected);
+
+        & > .doc-title,
+        & > .doc-desc {
+          color: #ffffff;
+        }
+      }
+    }
+  }
+}
+
+/* 홈·전체 목록의 묶음 목록과 카드 */
+.doc-filter {
+  height: 2.75rem;
+  margin: 0.25rem 0 0.5rem;
+  padding: 0 1rem;
+  font-size: 1rem;
+}
+
+article .doc-count {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 0.875rem;
+  color: var(--gray);
+}
+
+article ul.doc-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 14px;
+  background: var(--card);
+  overflow: hidden;
+
+  & > li {
+    margin: 0;
+
+    & + li:not([hidden]) {
+      border-top: 1px solid var(--separator);
+    }
+  }
+}
+
+article a.internal.doc-row {
+  display: block;
+  padding: 0.7rem 1.1rem;
+
+  &:hover {
+    background: var(--fill) !important;
+    text-decoration: none;
+  }
+}
+
+article .doc-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 0.75rem;
+}
+
+article a.internal.doc-card {
+  padding: 1rem 1.1rem;
+  border-radius: 14px;
+  background: var(--card) !important;
+
+  & > .doc-title {
+    font-size: 1.0625rem;
+  }
+  & > .doc-desc {
+    -webkit-line-clamp: 3;
+    margin-top: 0.35rem;
+  }
+  &:hover {
+    background: var(--pill) !important;
+    text-decoration: none;
+  }
+}
+
+article .doc-more {
+  margin: 0.6rem 0 0;
+  font-size: 0.9375rem;
+}
+
+.doc-group[hidden],
+.doc-rows > li[hidden],
+.doc-empty[hidden] {
+  display: none;
+}

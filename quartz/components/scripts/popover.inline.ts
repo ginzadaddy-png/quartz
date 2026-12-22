@@ -5,6 +5,50 @@ import { fetchCanonical } from "./util"
 const p = new DOMParser()
 let activeAnchor: HTMLAnchorElement | null = null
 
+// 문서 링크의 미리보기는 본문 전체가 아니라 요약 카드 한 장으로 보여 준다
+function summaryCard(html: Document, hash: string): HTMLElement | null {
+  const title = html.querySelector(".article-title")?.textContent?.trim()
+  const article = html.querySelector("article")
+  if (!title || !article) return null
+
+  const add = (className: string, text?: string | null) => {
+    if (!text?.trim()) return
+    const el = document.createElement("div")
+    el.className = className
+    el.textContent = text.trim()
+    card.append(el)
+  }
+  // 제목에 붙은 앵커 아이콘 등은 빼고 읽는다
+  const useful = (el: Element | null | undefined) => {
+    const text = el?.textContent?.trim() ?? ""
+    return text.length > 15 && !/^(원문|←)/.test(text) ? text : undefined
+  }
+
+  const card = document.createElement("div")
+  card.className = "preview-card"
+  const crumbs = html.querySelectorAll(".breadcrumb-element a")
+  add("preview-kind", crumbs[crumbs.length - 1]?.textContent)
+  add("preview-title", title)
+
+  const heading = hash ? html.getElementById(hash.slice(1)) : null
+  let text: string | undefined
+  if (heading && article.contains(heading)) {
+    add("preview-heading", heading.textContent)
+    for (let el = heading.nextElementSibling; el && !text; el = el.nextElementSibling) {
+      if (/^H[1-3]$/.test(el.tagName)) break
+      text = useful(el.matches("ul, ol") ? el.querySelector("li") : el)
+    }
+  } else {
+    const paragraphs = [...article.children].filter((el) => el.tagName === "P")
+    text = paragraphs.map(useful).find(Boolean) ?? useful(article.querySelector("li, td"))
+  }
+  add("preview-text", text)
+  if (!heading) add("preview-verdict", article.querySelector(".verdict > ol strong")?.textContent)
+  const meta = [...html.querySelectorAll(".content-meta > span")].map((el) => el.textContent)
+  add("preview-meta", meta.join(" · "))
+  return card
+}
+
 async function mouseEnterHandler(
   this: HTMLAnchorElement,
   { clientX, clientY }: { clientX: number; clientY: number },
@@ -93,6 +137,11 @@ async function mouseEnterHandler(
     default:
       const contents = await response.text()
       const html = p.parseFromString(contents, "text/html")
+      const card = summaryCard(html, hash)
+      if (card) {
+        popoverInner.appendChild(card)
+        break
+      }
       normalizeRelativeURLs(html, targetUrl)
       // prepend all IDs inside popovers to prevent duplicates
       html.querySelectorAll("[id]").forEach((el) => {
@@ -127,7 +176,7 @@ function clearActivePopover() {
 // 마우스 이동해 스크롤·읽기 할 수 있도록. popover-inner 위로 들어오거나
 // 다시 link로 돌아오면 timeout 취소.
 let popoverCloseTimeout: number | null = null
-const POPOVER_CLOSE_DELAY_MS = 400
+const POPOVER_CLOSE_DELAY_MS = 120
 
 function cancelPopoverClose() {
   if (popoverCloseTimeout !== null) {

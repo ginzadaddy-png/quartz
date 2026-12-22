@@ -51,9 +51,9 @@ export const defaultContentPageLayout: PageLayout = {
       ],
     }),
     Component.WikiNav(),
-    Component.DesktopOnly(Component.Graph()),
+    Component.DesktopOnly(Component.Graph({ showLocal: false })),
   ],
-  right: [],
+  right: [Component.DocList()],
 }
 
 // components for pages that display lists of pages  (e.g. tags or folders)
@@ -72,7 +72,7 @@ export const defaultListPageLayout: PageLayout = {
       ],
     }),
     Component.WikiNav(),
-    Component.DesktopOnly(Component.Graph()),
+    Component.DesktopOnly(Component.Graph({ showLocal: false })),
   ],
   right: [],
 }

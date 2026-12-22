@@ -26,9 +26,7 @@ function titles(allFiles: QuartzPluginData[]) {
 }
 
 // [[slug]]처럼 표시명 없이 쓴 링크는 파일 이름이 그대로 보인다. 문서 제목으로 바꿔 보여 준다.
-// 전체 목록(all)은 옆 칸에 제목이 이미 있어 건너뛴다. 엔티티 목록만 제목 칸이 없다.
-export function showLinkTitles(root: Root, slug: string, allFiles: QuartzPluginData[]) {
-  if (slug.endsWith("/all") && slug !== "entities/all") return
+export function showLinkTitles(root: Root, allFiles: QuartzPluginData[]) {
   const map = titles(allFiles)
   visit(root, "element", (node: Element) => {
     if (node.tagName !== "a") return
