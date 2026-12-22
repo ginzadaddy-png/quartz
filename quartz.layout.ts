@@ -39,7 +39,6 @@ export const defaultContentPageLayout: PageLayout = {
   ],
   left: [
     Component.PageTitle(),
-    Component.MobileOnly(Component.Spacer()),
     Component.Flex({
       components: [
         {
@@ -51,7 +50,7 @@ export const defaultContentPageLayout: PageLayout = {
       ],
     }),
     Component.WikiNav(),
-    Component.DesktopOnly(Component.Graph({ showLocal: false })),
+    Component.TabBar(),
   ],
   right: [Component.DocList()],
 }
@@ -61,7 +60,6 @@ export const defaultListPageLayout: PageLayout = {
   beforeBody: [Component.Breadcrumbs({ rootName: "홈", showCurrentPage: false }), Component.ArticleTitle(), Component.ContentMeta({ showReadingTime: false })],
   left: [
     Component.PageTitle(),
-    Component.MobileOnly(Component.Spacer()),
     Component.Flex({
       components: [
         {
@@ -72,7 +70,7 @@ export const defaultListPageLayout: PageLayout = {
       ],
     }),
     Component.WikiNav(),
-    Component.DesktopOnly(Component.Graph({ showLocal: false })),
+    Component.TabBar(),
   ],
   right: [],
 }

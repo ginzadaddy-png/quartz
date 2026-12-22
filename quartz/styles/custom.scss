@@ -20,6 +20,7 @@ html:root {
   --side: #f2f2f7;
   --list: #fafafc;
   --popup: #ffffff;
+  --bar: rgba(255, 255, 255, 0.95);
   --selected: #0060cc;
   --tip: #e4eefa;
   --warn: #fdf0e1;
@@ -37,6 +38,7 @@ html:root[saved-theme="dark"] {
   --side: #26262a;
   --list: #212124;
   --popup: #2c2c30;
+  --bar: rgba(28, 28, 30, 0.95);
   --selected: #0a62c4;
   --tip: #1b2f47;
   --warn: #3b2a18;
@@ -496,6 +498,8 @@ blockquote {
       right: 0;
       width: 100% !important;
       height: auto !important;
+      padding: 0.25rem 1rem;
+      overflow: hidden;
       z-index: 300;
       opacity: 0;
       pointer-events: none;
@@ -712,77 +716,84 @@ button.toc-header h3 {
   }
 }
 
-/* 모바일 (≤800px) — 사이드바 자체를 세로 정렬로 되돌림
- * Quartz 기본은 flex-direction: row + align-items: center로 좌우 분할
- * 우리는 PageTitle / Search / WikiNav 모두 한 행씩 풀폭으로 쌓는 형태가 필요 */
+/* 모바일 (≤800px) — 위에는 제목과 버튼만, 이동은 하단 탭(tabBar.scss) */
 @media all and (max-width: 800px) {
-  .sidebar.left {
-    flex-direction: column !important;
-    align-items: stretch !important;
-    width: 100%;
-    padding: 1rem 1rem 0.5rem 1rem !important;
-    gap: 0.6rem !important;
-  }
-
-  .sidebar.left > * {
-    width: 100% !important;
-    max-width: 100% !important;
-  }
-
-  /* PageTitle 한 줄 표시 */
-  .sidebar.left .page-title {
-    text-align: left;
-    margin: 0;
-    font-size: 1.5rem;
-  }
-
-  /* Search/Darkmode/Reader 행 */
-  .sidebar.left > div:has(.search) {
-    width: 100% !important;
-  }
-
-  .wiki-nav {
-    margin-top: 0.4rem;
-    font-size: 0.85rem;
-  }
-
-  .wiki-nav-section {
-    margin-bottom: 0.5rem;
-  }
-
-  .wiki-nav-heading {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    margin: 0 0 0.3rem 0;
-    padding-bottom: 0;
-    border-bottom: none;
-    color: var(--gray);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-
-  .wiki-nav ul {
-    display: flex !important;
-    flex-direction: row !important;
+  .page > #quartz-body .sidebar.left {
     flex-wrap: wrap;
-    gap: 6px;
+    // 옆으로 미는 홈 메뉴가 페이지 폭을 늘리지 않게
+    min-width: 0;
+    width: 100%;
+    padding: 0.5rem 0 0;
   }
 
-  .wiki-nav li > a {
-    padding: 5px 12px !important;
-    border-radius: 999px;
-    background: var(--fill) !important;
-    font-size: 0.875rem;
-    font-weight: 500;
-    border: 1px solid transparent;
+  .sidebar.left > .page-title {
+    flex: 1;
+    margin: 0;
+    font-size: 1.0625rem;
   }
 
-  .wiki-nav li > a:hover {
-    background: var(--fill-strong) !important;
+  // 검색은 하단 탭으로 연다. 검색창이 이 안에 있어 버튼만 숨긴다
+  .sidebar.left .search > .search-button {
+    display: none;
+  }
+  .sidebar.left .search {
+    min-width: 0;
+  }
+  .sidebar.left > .flex-component {
+    gap: 0 !important;
+    margin-right: -0.75rem;
+  }
+  .sidebar.left .darkmode,
+  .sidebar.left .readermode {
+    width: 44px;
+    height: 44px;
+
+    & > svg {
+      left: 12px;
+    }
   }
 
-  .wiki-nav-count {
-    margin-left: 4px;
+  .page > #quartz-body .page-header {
+    margin-top: 1rem;
+  }
+  .article-title {
+    font-size: 1.75rem;
+  }
+
+  // 탭에 없는 분류는 홈에서만 보여 준다
+  .wiki-nav {
+    display: none;
+  }
+  body[data-slug="index"] .wiki-nav {
+    // 한 줄로 두고 옆으로 민다 — 질문 목록이 첫 화면에 오도록
+    display: flex;
+    gap: 8px;
+    box-sizing: border-box;
+    width: calc(100% + 2rem);
+    margin: 0.25rem -1rem 0;
+    padding: 0.25rem 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    & .wiki-nav-section,
+    & ul {
+      display: contents;
+    }
+    & .wiki-nav-heading,
+    & .in-tabs {
+      display: none;
+    }
+    & li {
+      flex: none;
+    }
+    & li > a {
+      min-height: 44px;
+      box-sizing: border-box;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--fill) !important;
+      font-weight: 500;
+    }
   }
 }
 
@@ -885,7 +896,7 @@ button.toc-header h3 {
   margin-top: 0.6rem;
 }
 
-/* 사이드바의 연결 그래프 메뉴 — 누르면 전체 화면으로 열린다 */
+/* 연결 그래프 메뉴 — 2026-12-22 레이아웃에서 뺌. 되살리려면 quartz.layout.ts에 Component.DesktopOnly(Component.Graph({ showLocal: false })) 추가 */
 .graph-menu > .global-graph-icon {
   display: flex;
   align-items: center;

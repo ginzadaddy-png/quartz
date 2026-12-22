@@ -25,6 +25,7 @@ import Flex from "./Flex"
 import ConditionalRender from "./ConditionalRender"
 import WikiNav from "./WikiNav"
 import DocList from "./DocList"
+import TabBar from "./TabBar"
 
 export {
   ArticleTitle,
@@ -54,4 +55,5 @@ export {
   ConditionalRender,
   WikiNav,
   DocList,
+  TabBar,
 }

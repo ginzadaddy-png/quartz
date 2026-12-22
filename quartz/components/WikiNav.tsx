@@ -11,8 +11,18 @@ const ICONS: Record<string, string> = {
   reports: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6",
   sources: "M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14",
   entities: "M4 21V5l8-2v18M12 9h8v12M2 21h20M7.5 8h1M7.5 12h1M7.5 16h1M16 13h1M16 17h1",
+  search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5",
   decisions: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.5 12l2.5 2.5 4.5-5",
 }
+
+export const NavIcon = ({ name }: { name: string }) => (
+  <svg class="wiki-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d={ICONS[name]} />
+  </svg>
+)
+
+// 모바일 하단 탭에 있는 경로 — 모바일 홈의 메뉴에서는 중복이라 숨긴다
+export const TAB_PATHS = ["", "concepts/all", "reports/all", "sources/all"]
 
 const WikiNav: QuartzComponent = ({ fileData, allFiles, displayClass }: QuartzComponentProps) => {
   // 분류별 파일 수 — sources/, entities/, concepts/, comparisons/, reports/, decisions/ prefix로 카운트
@@ -36,11 +46,9 @@ const WikiNav: QuartzComponent = ({ fileData, allFiles, displayClass }: QuartzCo
     count?: number
     current: boolean
   }) => (
-    <li>
+    <li class={TAB_PATHS.includes(props.path) ? "in-tabs" : undefined}>
       <a href={`${baseDir}/${props.path}`} aria-current={props.current ? "page" : undefined}>
-        <svg class="wiki-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d={ICONS[props.icon]} />
-        </svg>
+        <NavIcon name={props.icon} />
         <span class="wiki-nav-label">{props.label}</span>
         {props.count !== undefined && <span class="wiki-nav-count">{props.count}</span>}
       </a>
