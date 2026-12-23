@@ -323,9 +323,9 @@ pre {
       box-sizing: border-box;
       padding: 0 2.5rem;
 
-      // 읽기 좋은 줄 길이. 홈과 전체 목록은 표·묶음이 있어 더 넓게 쓴다
+      // 읽기 좋은 줄 길이. 넓은 모니터에서는 함께 넓어진다. 홈과 전체 목록은 표·묶음이 있어 더 넓게 쓴다
       & > * {
-        max-width: var(--measure, 760px);
+        max-width: var(--measure, clamp(920px, 50vw, 1120px));
         margin-left: auto;
         margin-right: auto;
       }
@@ -341,9 +341,10 @@ pre {
     pointer-events: none;
   }
 
+  :root[reader-mode="on"] body,
   body[data-slug="index"],
   body[data-slug$="/all"] {
-    --measure: 1040px;
+    --measure: clamp(1040px, 55vw, 1240px);
   }
 
   .sidebar.left .page-title {
