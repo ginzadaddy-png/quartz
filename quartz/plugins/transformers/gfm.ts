@@ -1,5 +1,6 @@
 import remarkGfm from "remark-gfm"
 import smartypants from "remark-smartypants"
+import remarkCjkFriendly from "remark-cjk-friendly"
 import { QuartzTransformerPlugin } from "../types"
 import rehypeSlug from "rehype-slug"
 import rehypeAutolinkHeadings from "rehype-autolink-headings"
@@ -19,7 +20,9 @@ export const GitHubFlavoredMarkdown: QuartzTransformerPlugin<Partial<Options>> =
   return {
     name: "GitHubFlavoredMarkdown",
     markdownPlugins() {
-      return opts.enableSmartyPants ? [remarkGfm, smartypants] : [remarkGfm]
+      // 표준 문법은 `**17.7%**로`처럼 기호 뒤에 조사가 붙으면 굵게 처리하지 못한다
+      const plugins = [remarkGfm, remarkCjkFriendly]
+      return opts.enableSmartyPants ? [...plugins, smartypants] : plugins
     },
     htmlPlugins() {
       if (opts.linkHeadings) {
