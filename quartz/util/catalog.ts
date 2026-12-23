@@ -2,6 +2,7 @@ import { Element, Root } from "hast"
 import { toString } from "hast-util-to-string"
 import { visit } from "unist-util-visit"
 import { QuartzPluginData } from "../plugins/vfile"
+import { getVerdicts, Kind } from "./verdicts"
 
 // 분류별 문서 목록. 원본은 wiki/{분류}/all.md의 표이고, 목록 단·홈·전체 목록이 함께 쓴다.
 export const SECTIONS = [
@@ -19,6 +20,8 @@ export interface DocItem {
   title: string
   desc: string
   group: string
+  // 「지금 결론」이 있는 문서만 — 결론마다 근거의 종류 하나
+  marks?: Kind[]
 }
 
 export const sectionOf = (slug: string) => SECTIONS.find(([key]) => slug.startsWith(key + "/"))
@@ -96,6 +99,10 @@ export function getCatalog(allFiles: QuartzPluginData[]): Map<Section, DocItem[]
     for (const [section] of SECTIONS) {
       const page = allFiles.find((f) => f.slug === `${section}/all`)
       catalog.set(section, page?.htmlAst ? readSection(section, page.htmlAst, titles) : [])
+    }
+    for (const { slug, claims } of getVerdicts(allFiles)) {
+      const item = catalog.get(sectionOf(slug)?.[0]!)?.find((i) => i.slug === slug)
+      if (item) item.marks = claims.map((c) => c.kind)
     }
     cache.set(allFiles, catalog)
   }

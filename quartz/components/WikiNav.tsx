@@ -108,19 +108,18 @@ const WikiNav: QuartzComponent = ({ fileData, allFiles, displayClass }: QuartzCo
 WikiNav.css = `
 .wiki-nav {
   font-size: 0.9rem;
-  margin-top: 0.8rem;
+  margin-top: 0.75rem;
 }
 
 .wiki-nav-section {
-  margin-bottom: 1.4rem;
+  margin-bottom: 1.5rem;
 }
 
 .wiki-nav-heading {
-  font-size: 0.86rem;
-  font-weight: 700;
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--gray);
   text-transform: none;
-  letter-spacing: 0.02em;
   margin: 0 0 0.5rem 0;
   padding: 0 8px;
 }
@@ -132,7 +131,7 @@ WikiNav.css = `
 }
 
 .wiki-nav li {
-  margin: 0;
+  margin: 0 0 2px;
   padding: 0;
 }
 
@@ -140,8 +139,10 @@ WikiNav.css = `
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 6px 8px;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 4px 8px;
   border-radius: 8px;
   font-size: 0.9375rem;
   font-weight: 400;
@@ -157,7 +158,7 @@ WikiNav.css = `
 }
 
 .wiki-nav li > a[aria-current="page"] {
-  background: var(--fill-strong) !important;
+  background: var(--active) !important;
   font-weight: 600;
 }
 
@@ -170,10 +171,14 @@ WikiNav.css = `
   height: 18px;
   flex: none;
   fill: none;
-  stroke: var(--secondary);
-  stroke-width: 1.8;
+  stroke: var(--gray);
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.wiki-nav li > a[aria-current="page"] .wiki-nav-icon {
+  stroke: var(--darkgray);
 }
 
 .wiki-nav-chat {

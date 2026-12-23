@@ -43,7 +43,16 @@ function summaryCard(html: Document, hash: string): HTMLElement | null {
     text = paragraphs.map(useful).find(Boolean) ?? useful(article.querySelector("li, td"))
   }
   add("preview-text", text)
-  if (!heading) add("preview-verdict", article.querySelector(".verdict > ol strong")?.textContent)
+  if (!heading) {
+    add("preview-verdict", article.querySelector(".verdict > ol strong")?.textContent)
+    const kind = article.querySelector(".verdict-badge")?.classList[1]
+    const verdict = card.querySelector(".preview-verdict")
+    if (kind && verdict) {
+      const dot = document.createElement("i")
+      dot.className = `mark ${kind}`
+      verdict.prepend(dot)
+    }
+  }
   const meta = [...html.querySelectorAll(".content-meta > span")].map((el) => el.textContent)
   add("preview-meta", meta.join(" · "))
   return card

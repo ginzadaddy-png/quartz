@@ -5,7 +5,7 @@ import { QuartzTransformerPlugin } from "../types"
 
 // 위키 md의 관례를 화면용 클래스로 바꾼다. md 원본은 그대로 둔다.
 //  1) 「지금 결론」·「지금 흐름」 블록 → section.verdict (라벨 이모지는 글자 배지로)
-//  2) 💡·⚠️로 시작하는 인용 → blockquote.tip / .warn
+//  2) 💡·⚠️로 시작하는 인용 → blockquote.tip / .warn (이모지는 빼고 경고에만 선 아이콘을 단다)
 const LABELS: [string, string, string][] = [
   ["📜", "rule", "공식 규칙"],
   ["📊", "observed", "관측·추정"],
@@ -31,6 +31,30 @@ function firstText(node: Element): Text | undefined {
     }
   })
   return found
+}
+
+const warnIcon = (): Element => ({
+  type: "element",
+  tagName: "svg",
+  properties: { className: ["warn-icon"], viewBox: "0 0 24 24", role: "img", ariaLabel: "주의" },
+  children: [
+    {
+      type: "element",
+      tagName: "path",
+      properties: { d: "M12 4 2.8 19.5h18.4zM12 10v4.5M12 17v.01" },
+      children: [],
+    },
+  ],
+})
+
+function markCallout(quote: Element) {
+  const text = firstText(quote)
+  const mark = text?.value.match(/^\s*(💡|⚠)\uFE0F?\s*/u)
+  if (!text || !mark) return
+  const warn = mark[1] === "⚠"
+  quote.properties.className = [warn ? "warn" : "tip"]
+  text.value = text.value.slice(mark[0].length)
+  if (warn) quote.children.unshift(warnIcon())
 }
 
 function markProposition(li: Element) {
@@ -89,9 +113,7 @@ export const WikiBlocks: QuartzTransformerPlugin = () => ({
         wrapVerdict(tree)
         visit(tree, "element", (node: Element) => {
           if (node.tagName !== "blockquote" || node.properties.className) return
-          const text = toString(node).trimStart()
-          if (text.startsWith("💡")) node.properties.className = ["tip"]
-          else if (text.startsWith("⚠")) node.properties.className = ["warn"]
+          markCallout(node)
         })
       },
     ]

@@ -27,6 +27,11 @@ html:root {
   --search-mark: #ffe89a;
   --pill: #ececf1;
   --pill-hover: #dedee5;
+  --active: rgba(120, 120, 128, 0.18);
+  --dot-rule: #2f8a4c;
+  --dot-observed: #0060cc;
+  --dot-view: #9a5ac4;
+  --warn-ink: #8a4b08;
 }
 
 html:root[saved-theme="dark"] {
@@ -45,6 +50,11 @@ html:root[saved-theme="dark"] {
   --search-mark: #5c4a10;
   --pill: #303035;
   --pill-hover: #45454c;
+  --active: rgba(120, 120, 128, 0.32);
+  --dot-rule: #63c784;
+  --dot-observed: #6bb3ff;
+  --dot-view: #c794e6;
+  --warn-ink: #f0b36a;
 }
 
 body {
@@ -68,12 +78,12 @@ article,
     line-height: 1.7;
   }
   strong {
-    font-weight: 650;
+    font-weight: 600;
   }
   // 한글 기울임은 억지로 눕힌 모양이라 굵기로 강조한다
   em {
     font-style: normal;
-    font-weight: 550;
+    font-weight: 600;
   }
   h1 {
     letter-spacing: -0.02em;
@@ -81,15 +91,16 @@ article,
   h2 {
     font-size: 1.375rem;
     line-height: 1.35;
-    letter-spacing: -0.015em;
-    margin-top: 2.6rem;
+    letter-spacing: 0;
+    text-wrap: balance;
+    margin-top: 3rem;
     margin-bottom: 0.75rem;
   }
   h3 {
     font-size: 1.125rem;
     font-weight: 700;
     line-height: 1.4;
-    margin-top: 1.9rem;
+    margin-top: 2rem;
     margin-bottom: 0.5rem;
   }
 }
@@ -97,7 +108,8 @@ article,
 .article-title {
   font-size: 2.125rem;
   line-height: 1.25;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .content-meta {
@@ -116,7 +128,36 @@ blockquote.tip {
   background: var(--tip);
 }
 blockquote.warn {
+  position: relative;
+  padding-left: 2.75rem;
   background: var(--warn);
+
+  & > .warn-icon {
+    position: absolute;
+    top: 1.25rem;
+    left: 1rem;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--warn-ink);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  & > .warn-icon + * {
+    margin-top: 0;
+  }
+}
+
+// 홈 머리말 — 상자 없이 제목 아래 이어지는 글
+article .home-updated {
+  margin: -0.5rem 0 1.5rem;
+  font-size: 0.875rem;
+  color: var(--gray);
+}
+body[data-slug="index"] blockquote.transclude {
+  padding: 0;
+  background: none;
 }
 
 // 홈 「질문으로 찾기」 — 질문마다 한 줄
@@ -124,16 +165,27 @@ blockquote.warn {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--card);
 
   & > li {
     margin: 0;
-    padding: 0.7rem 1.1rem;
+    padding: 0.75rem 1.25rem;
     color: var(--gray);
 
     & > strong {
       color: var(--dark);
+    }
+    @media all and (min-width: 1000px) {
+      display: grid;
+      grid-template-columns: 17rem minmax(0, 1fr);
+      gap: 1rem;
+    }
+    @media all and (max-width: 999px) {
+      & > strong,
+      & > .answer {
+        display: block;
+      }
     }
 
     & + li {
@@ -144,19 +196,18 @@ blockquote.warn {
 
 // 「지금 결론」 — 명제 하나를 카드 하나로. 마크업은 transformers/wikiBlocks.ts가 만든다
 .verdict {
-  margin: 1.75rem 0 2.25rem;
-  padding: 1.1rem 0.6rem 0.6rem;
-  border-radius: 18px;
+  margin: 2rem 0;
+  padding: 1.25rem 1.5rem 0.5rem;
+  border-radius: 16px;
   background: var(--card);
 
   & > h2 {
     margin: 0;
-    padding: 0 0.7rem;
   }
 
   & > .verdict-note {
-    margin: 0.25rem 0 0.9rem;
-    padding: 0 0.7rem;
+    margin: 0.25rem 0 0.75rem;
+    padding: 0;
     background: none;
 
     & > p {
@@ -173,14 +224,9 @@ blockquote.warn {
     padding: 0;
 
     & > li {
-      margin: 0 0 0.5rem;
-      padding: 1rem;
-      border-radius: 12px;
-      background: var(--cell);
-
-      &:last-child {
-        margin-bottom: 0;
-      }
+      margin: 0;
+      padding: 1.25rem 0;
+      border-top: 1px solid var(--separator);
 
       & > ul {
         list-style: none;
@@ -188,7 +234,7 @@ blockquote.warn {
         padding: 0;
 
         & > li {
-          margin-top: 0.35rem;
+          margin-top: 0.25rem;
           font-size: 0.875rem;
           line-height: 1.6;
           color: var(--gray);
@@ -204,41 +250,138 @@ blockquote.warn {
   color: var(--darkgray);
 }
 
+// 근거의 종류 — 색 점 하나와 이름
 .verdict-badge {
-  width: fit-content;
-  margin-bottom: 0.35rem;
-  padding: 0.1rem 0.55rem;
-  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
   font-size: 0.8125rem;
   font-weight: 600;
-  line-height: 1.6;
+  line-height: 1.5rem;
+  color: var(--gray);
 
-  &.rule {
-    color: #17602f;
-    background: #e2f3e7;
+  &::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--dot-observed);
   }
-  &.observed {
-    color: #0059bd;
-    background: #e4eefa;
+  &.rule::before {
+    background: var(--dot-rule);
   }
-  &.view {
-    color: #753a9c;
-    background: #f2e9f8;
+  &.view::before {
+    background: var(--dot-view);
   }
 }
 
-[saved-theme="dark"] .verdict-badge {
+// 같은 점을 홈·문서 목록·미리보기에도 쓴다
+.mark {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--dot-observed);
+
   &.rule {
-    color: #7fd99a;
-    background: #1d3626;
-  }
-  &.observed {
-    color: #7dbcff;
-    background: #1b2f47;
+    background: var(--dot-rule);
   }
   &.view {
-    color: #d3a6ee;
-    background: #35253f;
+    background: var(--dot-view);
+  }
+}
+.marks {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: 8px;
+
+  & > .mark {
+    width: 8px;
+    height: 8px;
+  }
+}
+.preview-verdict > .mark {
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+}
+
+// 홈 「지금 결론」
+article ul.mark-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0;
+
+  & > li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    color: var(--gray);
+  }
+  & b {
+    font-weight: 600;
+    color: var(--darkgray);
+  }
+}
+article .finding {
+  margin: 0 0 2rem;
+
+  & > .finding-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1rem;
+    margin: 0 0 0.75rem;
+
+    & > a {
+      font-weight: 600;
+    }
+    & > span {
+      font-size: 0.875rem;
+      color: var(--gray);
+    }
+  }
+  & > ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--separator);
+  }
+  & > ol > li {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+    margin: 0;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--separator);
+  }
+  & .finding-kind {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    color: var(--gray);
+  }
+  & a.internal.finding-claim {
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--dark);
+
+    &:hover {
+      color: var(--secondary);
+      text-decoration: none;
+    }
   }
 }
 
@@ -267,8 +410,9 @@ html .search > .search-container > .search-space > .search-layout .highlight {
 
   th,
   td {
-    padding: 0.6rem 0.875rem;
+    padding: 0.625rem 1rem;
     vertical-align: top;
+    font-variant-numeric: tabular-nums;
   }
   th {
     border-bottom: 0;
@@ -285,7 +429,7 @@ code {
   background: var(--fill);
 }
 pre {
-  padding: 0.35rem 0.75rem;
+  padding: 0.5rem 0.75rem;
   border: 0;
   border-radius: 12px;
   background: var(--fill);
@@ -403,7 +547,7 @@ blockquote {
   border-left: 0;
   border-radius: 12px;
   background: var(--card);
-  padding: 0.9rem 1.1rem;
+  padding: 1rem 1.25rem;
 
   & > :first-child {
     margin-top: 0;
@@ -521,36 +665,39 @@ blockquote {
 .wiki-stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin: 1.2rem 0;
+  gap: 1rem 0;
+  margin: 1rem 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--separator);
 }
 
 .stat-card {
   flex: 1 1 120px;
-  background: var(--card);
-  border-radius: 12px;
-  padding: 16px 12px;
 
   a {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 6px;
+    gap: 4px;
     text-decoration: none !important;
     color: inherit;
   }
 
   .stat-num {
-    font-size: 1rem;
-    font-weight: 700;
+    font-size: 1.5rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
     color: var(--dark);
-    line-height: 1;
   }
 
   .stat-label {
     font-size: 0.875rem;
     font-weight: 400;
     color: var(--gray);
+  }
+
+  a:hover .stat-num {
+    color: var(--secondary);
   }
 }
 
@@ -573,8 +720,26 @@ button.toc-header h3 {
 
 .search > .search-button {
   border-color: transparent;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--fill);
+}
+
+// 위쪽 버튼도 메뉴와 같은 선 아이콘
+.sidebar.left .darkmode > svg,
+.sidebar.left .readermode > svg {
+  fill: none;
+  stroke: var(--gray);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sidebar.left .darkmode:hover > svg,
+.sidebar.left .readermode:hover > svg {
+  stroke: var(--darkgray);
+}
+
+footer ul:empty {
+  display: none;
 }
 
 /* Pill 버튼 그리드 — index.md 카탈로그
@@ -717,6 +882,15 @@ button.toc-header h3 {
   }
 }
 
+@media all and (max-width: 600px) {
+  article .finding > ol > li {
+    display: block;
+  }
+  article .finding a.internal.finding-claim {
+    font-size: 1.0625rem;
+  }
+}
+
 /* 모바일 (≤800px) — 위에는 제목과 버튼만, 이동은 하단 탭(tabBar.scss) */
 @media all and (max-width: 800px) {
   .page > #quartz-body .sidebar.left {
@@ -791,7 +965,7 @@ button.toc-header h3 {
       min-height: 44px;
       box-sizing: border-box;
       padding: 0 14px;
-      border-radius: 999px;
+      border-radius: 10px;
       background: var(--fill) !important;
       font-weight: 500;
     }
@@ -843,9 +1017,9 @@ button.toc-header h3 {
   box-sizing: border-box;
   width: 21rem;
   max-height: none;
-  padding: 0.95rem 1.1rem;
+  padding: 1rem;
   border: 1px solid var(--separator);
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--popup);
   box-shadow: 0 10px 34px rgba(0, 0, 0, 0.18);
   word-break: keep-all;
@@ -865,7 +1039,7 @@ button.toc-header h3 {
 }
 .preview-title {
   font-size: 1.0625rem;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.4;
 }
 .preview-heading {
@@ -881,9 +1055,9 @@ button.toc-header h3 {
   margin-top: 0.4rem;
 }
 .preview-verdict {
-  margin-top: 0.6rem;
-  padding: 0.55rem 0.75rem;
-  border-radius: 10px;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
   background: var(--card);
   font-weight: 600;
 

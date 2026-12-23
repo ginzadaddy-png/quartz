@@ -1,10 +1,12 @@
 import { getFullSlug, joinSegments } from "../../util/path"
+import { Kind, KINDS } from "../../util/verdicts"
 
 interface DocItem {
   slug: string
   title: string
   desc: string
   group: string
+  marks?: Kind[]
 }
 
 const WIDE = window.matchMedia("(min-width: 1200px)")
@@ -47,6 +49,24 @@ function render(list: HTMLElement, items: DocItem[], current: string) {
       title.className = "doc-title"
       title.textContent = doc.title
       a.append(title)
+      if (doc.marks) {
+        const marks = document.createElement("span")
+        marks.className = "marks"
+        marks.setAttribute("role", "img")
+        const label = (Object.keys(KINDS) as Kind[])
+          .map((k) => [KINDS[k][0], doc.marks!.filter((m) => m === k).length] as const)
+          .filter(([, n]) => n > 0)
+          .map(([name, n]) => `${name} ${n}`)
+          .join(", ")
+        marks.setAttribute("aria-label", `지금 결론: ${label}`)
+        marks.title = label
+        for (const kind of doc.marks) {
+          const dot = document.createElement("i")
+          dot.className = `mark ${kind}`
+          marks.append(dot)
+        }
+        title.append(marks)
+      }
       if (doc.desc) {
         const desc = document.createElement("span")
         desc.className = "doc-desc"
